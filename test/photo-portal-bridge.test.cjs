@@ -29,11 +29,32 @@ test('Digest PO link enters the one canonical portal without a bearer token',()=
   assert.equal(s.replaced[0][2],'/vendor-photo-submission/');
   assert.equal(s.assigned[0].includes('secret'),false);
 });
-test('manual PO entry navigates only after validating its number',()=>{
+test('manual 20/25 display PO maps to the six-digit canonical PO',()=>{
+  const s=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
+  s.elements['po-entry'].value='25 434316';
+  s.events.submit({preventDefault(){}});
+  assert.deepEqual(s.assigned,[portal+'?po=434316']);
+  const t=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
+  t.elements['po-entry'].value='20-484144';
+  t.events.submit({preventDefault(){}});
+  assert.deepEqual(t.assigned,[portal+'?po=484144']);
+});
+test('manual 50/55 display PO retains its canonical prefix',()=>{
   const s=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
   s.elements['po-entry'].value='50 274701';
   s.events.submit({preventDefault(){}});
   assert.deepEqual(s.assigned,[portal+'?po=50274701']);
+  const t=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
+  t.elements['po-entry'].value='55-581408';
+  t.events.submit({preventDefault(){}});
+  assert.deepEqual(t.assigned,[portal+'?po=55581408']);
+});
+test('flattened 20/25 display PO is rejected instead of becoming the wrong identifier',()=>{
+  const s=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
+  s.elements['po-entry'].value='25434316';
+  s.events.submit({preventDefault(){}});
+  assert.deepEqual(s.assigned,[]);
+  assert.equal(s.events.focused,true);
 });
 test('invalid PO cannot navigate or become an authorization token',()=>{
   const s=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/?po=../../foo&token=legacy');
@@ -56,16 +77,12 @@ test('default feature gate blocks redirect until authenticated production portal
   assert.equal(s.elements['po-entry'].value,'186650');
   assert.match(s.elements['intake-status'].textContent,/being updated/);
 });
-test('prefixed PO numbers normalize hyphens and spaces without bearer tokens',()=>{
-  const s=visit('https://www.eluxiorsourcing.com/vendor-photo-submission/');
-  s.elements['po-entry'].value='25-194660';
-  s.events.submit({preventDefault(){}});
-  assert.deepEqual(s.assigned,[portal+'?po=25194660']);
-});
 
 test('PO entry appears before compact instructions and protects legacy token referrers',()=>{
   assert(html.indexOf('<section class="action"') < html.indexOf('<section class="steps"'));
   assert(html.indexOf('name="referrer"') < html.indexOf('rel="stylesheet"'));
+  assert.match(html,/20\/25 display PO/);
+  assert.match(html,/placeholder="e.g. 25 434316 or 50 274701"/);
   assert.doesNotMatch(html,/measuring tape/i);
   assert.match(html,/Upload confirmed.*file was received/s);
 });
