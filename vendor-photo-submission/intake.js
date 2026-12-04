@@ -17,7 +17,15 @@ const legacyToken = query.get("token") || "";
 history.replaceState(null, "", location.pathname);
 
 function canonicalPo(value) {
-  const po = String(value || "").replace(/[\s-]/g, "");
+  const raw = String(value || "").trim();
+  // For prefixes 20/25 the active PO registry stores the six-digit stem;
+  // for prefixes 50/55 it stores the eight-digit operational PO.
+  const shortPrefix = raw.match(/^(?:20|25)[ -]([0-9]{6})$/);
+  if (shortPrefix) return shortPrefix[1];
+  // Require the visible separator for 20/25 so their display PO cannot be
+  // flattened into an invalid eight-digit identifier.
+  if (/^(?:20|25)[0-9]{6}$/.test(raw)) return null;
+  const po = raw.replace(/[\s-]/g, "");
   return /^[0-9]{6,8}$/.test(po) ? po : null;
 }
 
@@ -37,7 +45,7 @@ if (poFromDigest !== null) {
     poInput.value = po;
     openPortal(po);
   } else {
-    status.textContent = "Invalid PO number in the link. Enter the 6 to 8 digit PO number below.";
+    status.textContent = "Invalid PO number in the link. Enter the PO number below; for 20/25 display POs keep the space or hyphen (for example 25 434316).";
   }
 } else if (legacyToken) {
   // Never resolve signed v1 bearer links in client code: that would
@@ -49,7 +57,7 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   const po = canonicalPo(poInput.value);
   if (!po) {
-    status.textContent = "Enter the 6 to 8 digit PO number from your order.";
+    status.textContent = "Enter a 6 to 8 digit PO number. For a displayed 20/25 PO, include its space or hyphen (for example 25 434316).";
     poInput.focus();
     return;
   }
