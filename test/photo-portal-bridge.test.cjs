@@ -81,7 +81,7 @@ test('default feature gate blocks redirect until authenticated production portal
 test('PO entry appears before compact instructions and protects legacy token referrers',()=>{
   assert(html.indexOf('<section class="action"') < html.indexOf('<section class="steps"'));
   assert(html.indexOf('name="referrer"') < html.indexOf('rel="stylesheet"'));
-  assert.match(html,/20\/25 display PO/);
+  assert.match(html,/printed 20\/25 PO/);
   assert.match(html,/placeholder="e.g. 25 434316 or 50 274701"/);
   assert.doesNotMatch(html,/measuring tape/i);
   assert.match(html,/Upload confirmed.*file was received/s);
