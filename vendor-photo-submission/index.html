@@ -25,10 +25,11 @@ main{max-width:1100px;margin:0 auto;padding:22px 24px 55px}h1{font-size:clamp(27
  <div class="eyebrow">ELUXIOR Photo Intake</div>
  <h2 id="upload-title">Send your PO photographs</h2>
  <p>Enter the PO number or follow the PO link in your Digest. The secure portal verifies your authorized vendor email and shows the current SKU list before any upload.</p>
+ <p>For a printed 20/25 PO, keep the space or hyphen in the number (for example, 25 434316). For a 50/55 PO, the prefix remains part of the number.</p>
  <p id="intake-status" role="status" aria-live="polite">Enter a PO number to continue.</p>
  <form id="photo-form">
   <label class="field" for="po-entry">Purchase Order number
-   <input id="po-entry" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{6,8}" maxlength="8" required placeholder="6 to 8 digits">
+   <input id="po-entry" type="text" inputmode="numeric" autocomplete="off" pattern="(?:(?:20|25)[ -][0-9]{6}|(?:50|55)[ -]?[0-9]{6}|[0-9]{6,8})" maxlength="9" required placeholder="e.g. 25 434316 or 50 274701">
   </label>
   <button class="pending" type="submit">Open secure Photo Card portal</button>
  </form>
@@ -43,4 +44,4 @@ main{max-width:1100px;margin:0 auto;padding:22px 24px 55px}h1{font-size:clamp(27
 </section>
 <p class="small">Verify the SKU count and Style Numbers against the latest PO. If an SKU was added or cancelled, contact ELUXIOR so the authoritative PO list can be corrected. The current PO and official TJX instructions take precedence for packing, compliance and shipping.</p>
 </main>
-<script src="./intake.js?v=20261114-v2-bridge-staging" defer></script></body></html>
+<script src="./intake.js?v=20261204-v2-bridge-staging" defer></script></body></html>
